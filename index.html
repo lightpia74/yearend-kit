@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연말정산 서류 취합 — 직원별 제출 현황·독촉 문구</title>
+<meta name="description" content="연말정산 때 직원별로 어떤 서류가 들어왔고 누가 아직 안 냈는지 한 화면에서 확인하고, 독촉 문구까지 복사하는 오프라인 도구. 주민등록번호·금액은 저장하지 않습니다.">
+<style>
+  :root{--ink:#12202e;--ink2:#41525f;--muted:#6b7c8a;--line:#dde5ec;--line2:#c6d3de;--bg:#f6f8fb;--card:#fff;--accent:#1d4ed8;--ok:#0f7b4f;--okbg:#e7f6ee;--warn:#a4530a;--warnbg:#fdf1e3;--bad:#b42318;--badbg:#fdecea;--shadow:0 1px 2px rgba(16,32,46,.06),0 8px 24px rgba(16,32,46,.06)}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+  header.top{background:#fff;border-bottom:1px solid var(--line);padding:14px 16px 12px}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 12px 96px}
+  h1{font-size:19px;margin:0 0 4px;letter-spacing:-.02em}
+  .lead{font-size:13px;color:var(--ink2);margin:0;line-height:1.6}
+  .privacy{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--ok);background:var(--okbg);border-radius:999px;padding:4px 10px}
+  section{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  h2{font-size:15px;margin:0 0 10px;letter-spacing:-.01em}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+  label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:4px}
+  input[type=text],input[type=date]{width:100%;font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line2);border-radius:9px;background:#fff;color:var(--ink)}
+  input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .field{flex:1 1 140px;min-width:0}
+  button{font:inherit;font-weight:800;border-radius:10px;border:1px solid var(--line2);background:#fff;color:var(--ink);padding:10px 14px;cursor:pointer;min-height:44px}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.ghost{background:#fff}
+  button.sm{min-height:34px;padding:5px 9px;font-size:12px;font-weight:800;border-radius:8px}
+  button:active{transform:translateY(1px)}
+  .stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+  .stat .box{border:1px solid var(--line);border-radius:10px;padding:9px;min-width:0}
+  .stat .box span{display:block;font-size:11px;color:var(--muted);font-weight:700}
+  .stat .box b{font-size:17px;font-variant-numeric:tabular-nums}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  th{font-size:11.5px;color:var(--muted);font-weight:800;white-space:nowrap}
+  td.name{font-weight:800}
+  .pill{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap}
+  .p-done{background:var(--okbg);color:var(--ok)}
+  .p-miss{background:var(--badbg);color:var(--bad)}
+  .p-wait{background:var(--warnbg);color:var(--warn)}
+  .p-none{background:#eef2f6;color:var(--muted)}
+  .toggle{display:inline-flex;gap:2px;background:#eef2f6;border-radius:8px;padding:2px}
+  .toggle button{min-height:30px;padding:3px 7px;font-size:11px;font-weight:800;border:0;background:transparent;color:var(--muted);border-radius:6px}
+  .toggle button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(16,32,46,.12)}
+  .toggle button[aria-pressed=true].v-done{color:var(--ok)}
+  .toggle button[aria-pressed=true].v-miss{color:var(--bad)}
+  .due-late{color:var(--bad);font-weight:800}
+  .empty{padding:18px 6px;color:var(--muted);font-size:13px}
+  .hint{font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0 0}
+  .outbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  #toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);background:#12202e;color:#fff;font-size:13px;font-weight:700;padding:11px 15px;border-radius:11px;opacity:0;pointer-events:none;transition:.22s;max-width:92vw;text-align:center}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:680px){
+    .stat{grid-template-columns:repeat(2,minmax(0,1fr))}
+    table.resp thead{display:none}
+    table.resp tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;border-bottom:1px solid var(--line);padding:10px 0}
+    table.resp td{border:0;padding:0}
+    table.resp td.name{grid-column:1}
+    table.resp td.stt{grid-column:2;text-align:right}
+    table.resp td.it{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+    table.resp td.act{grid-column:1/-1}
+  }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" style="padding-left:0;padding-right:0">
+  <h1>연말정산 서류 취합</h1>
+  <p class="lead">직원별로 어떤 서류가 들어왔는지 한 화면에서 보고, 아직 안 낸 직원에게 보낼 독촉 문구를 바로 복사합니다. 마감일이 지나면 빨간색으로 표시됩니다.</p>
+  <span class="privacy">서버 전송 없음 · 주민등록번호·금액 저장 안 함</span>
+</div></header>
+
+<div class="wrap">
+  <section>
+    <h2>1. 기본 설정</h2>
+    <div class="row">
+      <div class="field"><label for="dl">서류 제출 마감일</label><input id="dl" type="date"></div>
+      <div class="field"><label for="yr">귀속 연도</label><input id="yr" type="text" inputmode="numeric" placeholder="2026"></div>
+    </div>
+    <p class="hint">회사가 정한 제출 마감일을 넣으세요. 이 날짜가 지나면 미제출 인원이 빨간색으로 바뀝니다.</p>
+  </section>
+
+  <section>
+    <h2>2. 직원 추가</h2>
+    <div class="row">
+      <div class="field"><label for="nm">성명</label><input id="nm" type="text" placeholder="홍길동"></div>
+      <div class="field"><label for="dp">부서</label><input id="dp" type="text" placeholder="영업팀"></div>
+      <button class="primary" id="add">직원 추가</button>
+    </div>
+    <p class="hint">성명과 부서만 넣습니다. 사번이 있으면 “성명(사번)”처럼 함께 적어도 됩니다.</p>
+  </section>
+
+  <section>
+    <h2>3. 제출 현황</h2>
+    <div class="stat" id="stat"></div>
+    <div id="table"></div>
+    <div class="outbar">
+      <button class="ghost" id="csv">CSV로 내보내기</button>
+      <button class="ghost" id="copyAll">미제출자 독촉 문구 복사</button>
+      <button class="ghost" id="wipe">전체 지우기</button>
+    </div>
+    <p class="hint">항목: ① 소득·세액공제 신고서 ② 홈택스 간소화자료(PDF) ③ 추가 증빙(종류만) ④ 부양가족 자료제공 동의 — 받았으면 ‘제출’, 없으면 ‘미제출’, 해당 없으면 ‘없음’을 누릅니다.</p>
+  </section>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY='yearend_kit_v1';
+  var ITEMS=[['paper','신고서'],['simpl','간소화'],['extra','추가증빙'],['dep','부양가족동의']];
+  var MARKS=['제출','미제출','없음'];
+  var db={due:'',year:'',rows:[]};
+  var $=function(s){return document.querySelector(s)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function todayISO(){var d=new Date(),p=function(x){return (x<10?'0':'')+x};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+  function load(){try{var r=JSON.parse(localStorage.getItem(KEY)||'{}');if(r&&typeof r==='object')db={due:r.due||'',year:r.year||'',rows:Array.isArray(r.rows)?r.rows:[]}}catch(e){}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+  function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('on')},2200)}
+  function rowState(r){
+    var answered=0,missing=[],pending=[];
+    ITEMS.forEach(function(it){
+      var v=r[it[0]]||'';
+      if(v==='제출'||v==='없음')answered++;
+      else if(v==='미제출'){missing.push(it[1])}
+      else{pending.push(it[1])}
+    });
+    if(!missing.length&&!pending.length)return{key:'done',label:'완료',missing:missing};
+    if(missing.length)return{key:'miss',label:'미제출',missing:missing};
+    return{key:'wait',label:'수집 중',missing:missing};
+  }
+  function summary(){
+    var done=0,miss=0,wait=0,byItem={};
+    ITEMS.forEach(function(it){byItem[it[0]]=0});
+    db.rows.forEach(function(r){
+      var s=rowState(r);
+      if(s.key==='done')done++;else if(s.key==='miss')miss++;else wait++;
+      s.missing.forEach(function(name){
+        var k=null;ITEMS.forEach(function(it){if(it[1]===name)k=it[0]});if(k)byItem[k]++;
+      });
+    });
+    return{n:db.rows.length,done:done,miss:miss,wait:wait,rate:db.rows.length?Math.round(done*100/db.rows.length):0,byItem:byItem};
+  }
+  function renderStat(){
+    var s=summary();
+    $('#stat').innerHTML=
+      box('대상 인원',s.n+'명')+box('완료',s.done+'명')+box('제출률',s.rate+'%')+box('미제출',s.miss+'명');
+    function box(l,v){return '<div class="box"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div>'}
+  }
+  function renderTable(){
+    if(!db.rows.length){$('#table').innerHTML='<div class="empty">아직 직원이 없습니다. 위에서 성명과 부서를 넣고 “직원 추가”를 누르세요.</div>';return}
+    var late=!!(db.due&&db.due<todayISO());
+    var h='<table class="resp"><thead><tr><th>성명</th><th>항목</th><th>상태</th><th></th></tr></thead><tbody>';
+    db.rows.forEach(function(r,i){
+      var s=rowState(r);
+      h+='<tr data-i="'+i+'"><td class="name">'+esc(r.name)+(r.dept?' <span style="font-weight:600;color:var(--muted);font-size:11.5px">'+esc(r.dept)+'</span>':'')+'</td>';
+      h+='<td class="it">';
+      ITEMS.forEach(function(it){
+        var v=r[it[0]]||'';
+        h+='<span class="toggle" role="group" aria-label="'+esc(r.name+' '+it[1])+'">'+
+           '<button type="button" data-i="'+i+'" data-k="'+it[0]+'" data-v="제출" aria-pressed="'+(v==='제출')+'" class="v-done">제출</button>'+
+           '<button type="button" data-i="'+i+'" data-k="'+it[0]+'" data-v="미제출" aria-pressed="'+(v==='미제출')+'" class="v-miss">미제출</button>'+
+           '<button type="button" data-i="'+i+'" data-k="'+it[0]+'" data-v="없음" aria-pressed="'+(v==='없음')+'">없음</button>'+
+           '<b style="align-self:center;font-size:11px;color:var(--muted);margin-left:4px">'+esc(it[1])+'</b></span>';
+      });
+      h+='</td><td class="stt"><span class="pill p-'+(s.key==='done'?'done':s.key==='miss'?'miss':'wait')+'">'+esc(s.label)+'</span>'+
+         (late&&s.key!=='done'?' <span class="due-late">마감 지남</span>':'')+'</td>';
+      h+='<td class="act"><button class="sm ghost" type="button" data-msg="'+i+'">독촉 문구</button> <button class="sm ghost" type="button" data-del="'+i+'" aria-label="'+esc(r.name)+' 삭제">삭제</button></td></tr>';
+    });
+    h+='</tbody></table>';
+    $('#table').innerHTML=h;
+  }
+  function render(){renderStat();renderTable()}
+  function dueText(){
+    if(!db.due)return '';
+    var late=db.due<todayISO();
+    return (late?'마감일('+db.due+')이 지났습니다. ':'마감일은 '+db.due+'입니다. ');
+  }
+  function urgeText(r){
+    var s=rowState(r);
+    var lines=[r.name+'님, '+(db.year?db.year+'년 귀속 ':'')+'연말정산 서류 제출 부탁드립니다.'];
+    if(s.missing.length)lines.push('아직 받지 못한 서류: '+s.missing.join(', '));
+    if(s.key==='wait'){
+      var pend=[];ITEMS.forEach(function(it){if(!(r[it[0]]||''))pend.push(it[1])});
+      if(pend.length)lines.push('아직 확인되지 않은 항목: '+pend.join(', '));
+    }
+    lines.push(dueText()+'제출해 주시면 바로 정리하겠습니다. 감사합니다.');
+    return lines.join('\n');
+  }
+  function copyAllText(){
+    var targets=db.rows.filter(function(r){return rowState(r).key!=='done'});
+    if(!targets.length)return '';
+    return targets.map(urgeText).join('\n\n');
+  }
+  function copyText(text){
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){var p=navigator.clipboard.writeText(text);if(p&&p.catch)p.catch(function(){})}}catch(e){}
+    try{var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta)}catch(e){}
+    window.__YR__.lastCopied=text;
+  }
+  function csv(){
+    var head=['성명','부서'].concat(ITEMS.map(function(it){return it[1]}),['상태']);
+    var q=function(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+    var lines=[head.map(q).join(',')];
+    db.rows.forEach(function(r){
+      lines.push([r.name,r.dept].concat(ITEMS.map(function(it){return r[it[0]]||''}),[rowState(r).label]).map(q).join(','));
+    });
+    return '\ufeff'+lines.join('\r\n');
+  }
+  document.addEventListener('click',function(ev){
+    var t=ev.target.closest('button');if(!t)return;
+    if(t.id==='add'){
+      var nm=$('#nm').value.trim();if(!nm){toast('성명을 입력하세요.');return}
+      db.rows.push({name:nm,dept:$('#dp').value.trim(),paper:'',simpl:'',extra:'',dep:''});
+      $('#nm').value='';$('#dp').value='';save();render();toast(nm+' 님을 추가했습니다.');
+      return;
+    }
+    if(t.id==='csv'){
+      var blob=new Blob([csv()],{type:'text/csv;charset=utf-8'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='연말정산_제출현황.csv';document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);toast('CSV로 내보냈습니다.');return;
+    }
+    if(t.id==='copyAll'){
+      var txt=copyAllText();if(!txt){toast('미제출자가 없습니다.');return}
+      copyText(txt);toast('미제출자 독촉 문구를 복사했습니다.');return;
+    }
+    if(t.id==='wipe'){
+      if(!db.rows.length){toast('지울 내용이 없습니다.');return}
+      if(!confirmWipe()){toast('취소했습니다.');return}
+      db.rows=[];save();render();toast('전체 지웠습니다.');return;
+    }
+    if(t.hasAttribute('data-v')){
+      var i=+t.getAttribute('data-i'),k=t.getAttribute('data-k'),v=t.getAttribute('data-v');
+      if(!db.rows[i])return;
+      db.rows[i][k]=(db.rows[i][k]===v)?'':v;   // 같은 값을 다시 누르면 비운다
+      save();render();return;
+    }
+    if(t.hasAttribute('data-msg')){
+      var rr=db.rows[+t.getAttribute('data-msg')];if(!rr)return;
+      if(rowState(rr).key==='done'){toast('이미 완료된 직원입니다.');return}
+      copyText(urgeText(rr));toast(rr.name+' 님 독촉 문구를 복사했습니다.');return;
+    }
+    if(t.hasAttribute('data-del')){
+      var d=+t.getAttribute('data-del');if(!db.rows[d])return;
+      db.rows.splice(d,1);save();render();toast('삭제했습니다.');return;
+    }
+  });
+  /* confirm()은 이 도구에서 쓸 수 없으므로(일부 환경에서 항상 아니오) 두 번 누르기로 확인한다. */
+  var wipeArmed=false;
+  function confirmWipe(){if(wipeArmed)return true;wipeArmed=true;toast('한 번 더 누르면 전체 지웁니다.');return false}
+  $('#dl').addEventListener('change',function(){db.due=this.value;save();render()});
+  $('#yr').addEventListener('change',function(){db.year=this.value.trim();save();render()});
+  $('#nm').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('#add').click()}});
+  function boot(){load();$('#dl').value=db.due||'';$('#yr').value=db.year||'';render()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  window.__YR__={get db(){return db},summary:summary,urgeText:urgeText,csv:csv,rowState:rowState,lastCopied:null,
+    add:function(n,d){db.rows.push({name:n,dept:d||'',paper:'',simpl:'',extra:'',dep:''});save();render()}};
+})();
+</script>
+</body>
+</html>
