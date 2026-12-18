@@ -66,15 +66,16 @@
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap" style="padding-left:0;padding-right:0">
+<header class="top"><div class="wrap" style="padding:0">
   <h1>연말정산 서류 취합</h1>
   <p class="lead">직원별로 어떤 서류가 들어왔는지 한 화면에서 보고, 아직 안 낸 직원에게 보낼 독촉 문구를 바로 복사합니다. 마감일이 지나면 빨간색으로 표시됩니다.</p>
+  <p style="margin:10px 0 0"><button class="ghost sm" id="sample" type="button">예시로 채워 보기 (직원 5명 · 3초)</button></p>
   <span class="privacy">서버 전송 없음 · 주민등록번호·금액 저장 안 함</span>
 </div></header>
 
 <div class="wrap">
   <!--DEMO-ONLY-->
-  <div class="demo-banner" id="demoBanner">체험판 — 직원 5명까지 입력할 수 있고, CSV 내보내기·독촉 문구 복사는 잠겨 있습니다. 정식판(크몽 판매 예정)은 인원 제한 없이 모든 기능을 사용할 수 있습니다. 아래 ‘정식판 출시 알림 신청’에서 공개일을 받아볼 수 있습니다.</div>
+  <div class="demo-banner" id="demoBanner">체험판 — 직원 5명까지 입력할 수 있고, CSV 내보내기·독촉 문구 복사는 잠겨 있습니다. 정식판(크몽 판매 예정)은 인원 제한 없이 모든 기능을 사용할 수 있습니다. 아래 <a href="#notify" style="color:#7a4b00;font-weight:800">정식판 출시 알림 신청</a>에서 공개일을 받아볼 수 있습니다.</div>
   <script>window.__YR_DEMO_MSG__={csv:"체험판에서는 CSV 내보내기가 잠겨 있습니다. 정식판(크몽 판매 예정)에서 사용할 수 있습니다.",copy:"체험판에서는 독촉 문구 복사가 잠겨 있습니다. 정식판(크몽 판매 예정)에서 사용할 수 있습니다.",max:"체험판은 직원 5명까지입니다. 정식판은 인원 제한 없이 사용할 수 있습니다."};</script>
   <!--/DEMO-ONLY-->
   <section>
@@ -218,8 +219,25 @@
     if(!n||(DEMO&&db.rows.length>=DEMO_MAX))return false;
     db.rows.push({name:n,dept:d||'',paper:'',simpl:'',extra:'',dep:''});save();render();return true;
   }
+  /* 예시 데이터 (3초 체험) — 5명의 서류 상태가 섞이도록 채워 제출률·미제출·수집 중을 바로 보여준다 */
+  function fillSample(){
+    var d=new Date(Date.now()+9*3600e3);d.setDate(d.getDate()+7);
+    var p=function(x){return (x<10?'0':'')+x};
+    db.due=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+    db.year=String(new Date(Date.now()+9*3600e3).getFullYear());
+    db.rows=[
+      {name:'김지영',dept:'재무팀',paper:'제출',simpl:'제출',extra:'없음',dep:'제출'},
+      {name:'이준호',dept:'영업팀',paper:'제출',simpl:'미제출',extra:'',dep:''},
+      {name:'박서연',dept:'영업팀',paper:'미제출',simpl:'',extra:'',dep:'미제출'},
+      {name:'최민수',dept:'물류팀',paper:'제출',simpl:'제출',extra:'제출',dep:'제출'},
+      {name:'정하늘',dept:'개발팀',paper:'제출',simpl:'제출',extra:'제출',dep:''}
+    ];
+    save();$('#dl').value=db.due;$('#yr').value=db.year;render();
+    toast('예시 직원 5명을 채쳥습니다 — 제출률과 상태를 확인하세요.');
+  }
   document.addEventListener('click',function(ev){
     var t=ev.target.closest('button');if(!t)return;
+    if(t.id==='sample'){fillSample();return}
     if(t.id==='add'){
       var nm=$('#nm').value.trim();if(!nm){toast('성명을 입력하세요.');return}
       if(DEMO&&db.rows.length>=DEMO_MAX){toast(DM.max||'');return}
@@ -269,15 +287,15 @@
   function boot(){load();$('#dl').value=db.due||'';$('#yr').value=db.year||'';render()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
   window.__YR__={get db(){return db},summary:summary,urgeText:urgeText,csv:csv,rowState:rowState,lastCopied:null,isDemo:function(){return DEMO},DEMO_MAX:DEMO_MAX,
-    add:function(n,d){return addRow(n,d)}};
+    fillSample:fillSample,add:function(n,d){return addRow(n,d)}};
 })();
 </script>
 
 <!--TB-WAITLIST-->
-<section style="max-width:1060px;margin:18px auto 0;padding:0 12px 44px;font-family:inherit">
+<section id="notify" style="max-width:1060px;margin:18px auto 0;padding:0 12px 44px;font-family:inherit">
   <div style="border:1px solid #d9e3ee;border-radius:14px;background:#f7fafd;padding:14px 16px">
     <h2 style="font-size:15px;margin:0 0 6px">정식판 출시 알림 신청</h2>
-    <p style="font-size:12.5px;color:#51637a;line-height:1.6;margin:0 0 8px">정식판은 판매 채널 등록 후 공개됩니다. 이메일을 남겨 주시면 공개 당일에 알려 드립니다. 입력한 이메일만 전송되고, 이 도구에 넣은 자료는 전송되지 않습니다.</p>
+    <p style="font-size:12.5px;color:#51637a;line-height:1.6;margin:0 0 8px"><b>체험판</b>은 직원 5명까지, CSV 내보내기·독촉 문구 복사가 잠겨 있습니다. <b>정식판(12,000원 · 1회 결제)</b>은 인원 제한 없이 CSV·직원별·일괄 독촉 문구 복사를 모두 쓸 수 있습니다. 정식판은 판매 채널 등록 후 공개됩니다. 이메일을 남겨 주시면 공개 당일에 알려 드립니다. 입력한 이메일만 전송되고, 이 도구에 넣은 자료는 전송되지 않습니다.</p>
     <form action="https://docs.google.com/forms/d/e/1FAIpQLSfe7_yPEbS0BcstMWW1rj_3cm5A-BcM7YhglV_HrN8o5bDCvA/formResponse" method="POST" target="_blank" rel="noopener" style="display:flex;gap:8px;flex-wrap:wrap">
       <label for="tbWlEmail" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">알림 받을 이메일</label>
       <input id="tbWlEmail" type="email" name="entry.1834814202" required placeholder="알림 받을 이메일" autocomplete="email" style="flex:1 1 200px;min-width:0;font:inherit;font-size:14px;padding:9px 10px;border:1px solid #c2d0dd;border-radius:9px;background:#fff">
