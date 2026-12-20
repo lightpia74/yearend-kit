@@ -199,15 +199,10 @@
 </section>
 
 <section class="pub" id="notify" aria-labelledby="notifyTitle">
-  <div class="wl">
-    <h3 id="notifyTitle">Get YearEnd Kit Pro when it opens</h3>
-    <p><b>Free preview</b> handles 5 employees with CSV and reminder copy locked. <b>Pro ($19 one-time)</b> removes the limit and unlocks CSV export and reminder copy. Enter your email and we’ll notify you the day it opens. Only this email goes to the early-access list (Google Forms); your employee list is never sent.</p>
-    <form id="wlForm" action="https://docs.google.com/forms/d/e/1FAIpQLSf-6cvROnFphMGdnYnk5KESbz_bWQPXbsf5GMyHxkDwERm4og/formResponse" method="POST" target="wlSink" novalidate>
-      <label class="sr" for="wlEmail">Email address</label>
-      <input id="wlEmail" type="email" name="entry.1882165974" required placeholder="you@company.com" autocomplete="email">
-      <button class="primary" type="submit">Join early access</button>
-    </form>
-    <p class="ok" id="wlOk" role="status">You’re on the early-access list — we’ll email you when YearEnd Kit Pro opens.</p>
+  <div style="border:1px solid #d9e3ee;border-radius:14px;background:#f7fafd;padding:16px;font-family:inherit;color:#0f172a">
+    <h3 style="font-size:16px;margin:0 0 6px">Get the full version — ₩9,900</h3>
+    <p style="font-size:13px;color:#475569;line-height:1.6;margin:0 0 12px">The full version is available now. <b>Runs right in your browser — no install · One-time payment, yours for life</b> — removes every trial limit and the watermark. The checkout page is in Korean.</p>
+    <p style="margin:0"><a class="btn" href="https://ctee.kr/item/store/130124" target="_blank" rel="noopener" style="display:inline-block;min-height:44px;line-height:44px;padding:0 16px;border-radius:10px;background:#0e5b48;color:#fff;font-weight:800;font-size:14px;text-decoration:none">Buy on CTEE — ₩9,900 (instant download) →</a></p>
   </div>
 </section>
 
@@ -421,7 +416,7 @@
   $('#dl').addEventListener('change',function(){db.due=this.value;save();render()});
   $('#yr').addEventListener('change',function(){db.year=this.value.trim();save();render()});
   $('#nm').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('#add').click()}});
-  $('#wlForm').addEventListener('submit',function(ev){
+  var __wf=$('#wlForm'); if(__wf) __wf.addEventListener('submit',function(ev){
     var em=$('#wlEmail').value.trim();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ev.preventDefault();toast('Please enter a valid email address');return}
     try{localStorage.setItem('yearend_en_wl_v1',em)}catch(e){}
